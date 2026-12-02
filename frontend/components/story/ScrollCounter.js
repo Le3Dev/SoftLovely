@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { motion, AnimatePresence, useTransform, useMotionValueEvent } from 'framer-motion'
 import { useLiveTime, DAY_MS } from '../../lib/loveTime'
 import { StickyChapter, HeartGlyph } from './StoryKit'
+import { SplitFlapNumber } from './fx1-SplitFlap'
 
 /* ══════════════════════════════════════════════════
    CAPÍTULO — "Cada dia conta"
@@ -48,7 +49,6 @@ function Folhinha({ date }) {
 function CounterScene({ p, totalDays, start, anniversaryDate }) {
   const total = Math.max(0, totalDays)
   const dayMV   = useTransform(p, [0.08, 0.66], [0, total])
-  const dayText = useTransform(dayMV, v => Math.round(v).toLocaleString('pt-BR'))
   const pulse   = useTransform(p, [0.08, 0.66], [0, 1])
   const liveOp  = useTransform(p, [0.7, 0.82], [0, 1])
   const liveY   = useTransform(p, [0.7, 0.82], [24, 0])
@@ -71,10 +71,7 @@ function CounterScene({ p, totalDays, start, anniversaryDate }) {
       <Folhinha date={date} />
 
       <div className="relative">
-        <motion.p className="font-black text-white tabular-nums leading-none text-7xl md:text-8xl"
-          style={{ textShadow: '0 6px 30px rgba(120,10,50,0.35)' }}>
-          {dayText}
-        </motion.p>
+        <SplitFlapNumber value={day} digits={String(total).length} label={`${total.toLocaleString('pt-BR')} dias juntos`} />
         <p className="mt-2 text-white/90 text-sm font-bold tracking-wide">
           {total === 1 ? 'dia juntos' : 'dias juntos'}
         </p>

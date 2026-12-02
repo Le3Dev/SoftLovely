@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { motion, useTransform, useInView, useMotionValueEvent } from 'framer-motion'
 import { moonPhase } from '../../lib/loveTime'
+import { StarLayers } from './fx1-StarLayers'
 import { StickyChapter, Eyebrow, HeartGlyph, Starfield } from './StoryKit'
 
 const HeartSpaceScene = dynamic(() => import('../HeartSpaceScene'), { ssr: false, loading: () => null })
@@ -87,6 +88,12 @@ function SkyScene({ p, start, coupleName, themeColor }) {
   const finalOp   = useTransform(p, [0.86, 0.94], [0, 1])
   const finalY    = useTransform(p, [0.86, 0.94], [24, 0])
 
+  /* a lua cresce/mingua com o scroll até chegar na fase real daquela noite */
+  const [shownPhase, setShownPhase] = useState(0)
+  const phaseMV = useTransform(p, [0.1, 0.36], [0, moon.phase])
+  useMotionValueEvent(phaseMV, 'change', v => setShownPhase(Math.round(v * 240) / 240))
+  const haloScale = useTransform(p, [0.1, 0.36], [0.8, 1.15])
+
   /* 3D só renderiza quando está visível */
   const [canvasOn, setCanvasOn] = useState(false)
   useMotionValueEvent(p, 'change', v => setCanvasOn(v > 0.44))
@@ -101,6 +108,7 @@ function SkyScene({ p, start, coupleName, themeColor }) {
   return (
     <div ref={sceneRef} className="relative h-full overflow-hidden text-center">
       <Starfield />
+      <StarLayers p={p} />
 
       {shoot > 0 && <span key={shoot} aria-hidden="true" className="shooting-star" />}
 
@@ -113,9 +121,9 @@ function SkyScene({ p, start, coupleName, themeColor }) {
       {/* lua */}
       <motion.div className="absolute left-1/2 top-[30%] -translate-x-1/2 -translate-y-1/2 w-36 h-36 md:w-44 md:h-44"
         style={{ y: moonY, scale: moonScale, opacity: moonOp }}>
-        <div className="absolute -inset-16 rounded-full pointer-events-none"
-          style={{ background: `radial-gradient(circle, rgba(255,246,210,${0.12 + moon.illumination * 0.22}), transparent 62%)` }} />
-        <Moon phase={moon.phase} />
+        <motion.div className="absolute -inset-16 rounded-full pointer-events-none"
+          style={{ scale: haloScale, background: `radial-gradient(circle, rgba(255,246,210,${0.12 + moon.illumination * 0.22}), transparent 62%)` }} />
+        <Moon phase={shownPhase} />
       </motion.div>
 
       {/* morro com os dois */}
@@ -138,7 +146,7 @@ function SkyScene({ p, start, coupleName, themeColor }) {
         e as estrelas, sem ninguém perceber,<br />começaram a se juntar...
       </motion.p>
 
-      <motion.div className="absolute inset-x-0 bottom-[12%] px-6" style={{ opacity: finalOp, y: finalY }}>
+      <motion.div className="absolute inset-x-0 top-[7%] px-6" style={{ opacity: finalOp, y: finalY }}>
         <p className="font-black text-white text-3xl md:text-5xl tracking-tight" style={{ textShadow: '0 0 30px rgba(var(--tc-rgb,201,24,74),0.6)' }}>{coupleName}</p>
         <p className="mt-2 text-[#C9D2FF]/80 text-sm flex items-center justify-center gap-1.5">
           uma constelação só de vocês <HeartGlyph className="w-3.5 h-3.5" fill="#FF8FA3" />

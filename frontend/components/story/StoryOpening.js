@@ -34,6 +34,33 @@ function HeartHalf({ side, photo, partner, size }) {
   )
 }
 
+/* nomes escritos à mão: o traço se desenha (dash) enquanto uma máscara varre da esquerda
+   para a direita, como a ponta da caneta; depois o preenchimento entra */
+function Calligraphy({ text, p, reduce }) {
+  const len = Math.max(4, (text || '').length)
+  const fs = Math.min(104, 610 / (len * 0.44))
+  const t0 = reduce ? 0.64 : 0.62
+  const wipe = useTransform(p, [t0, 0.8], [0, 1])
+  const dashOff = useTransform(p, [t0, 0.8], [900, 0])
+  const fillOp = useTransform(p, [0.76, 0.88], [0, 1])
+  const glow = useTransform(p, [0.62, 0.72, 0.8], [0, 1, 0.5])
+  const common = { x: 320, y: 98, textAnchor: 'middle', fontFamily: "'Great Vibes', cursive", fontSize: fs }
+  return (
+    <svg viewBox="0 0 640 140" aria-hidden="true" className="w-full max-w-2xl mx-auto overflow-visible" style={{ height: 'auto' }}>
+      <defs>
+        <mask id="fx1-pen" maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="140">
+          <motion.rect x="-20" y="-20" width="680" height="180" fill="white" style={{ scaleX: wipe, originX: 0 }} />
+        </mask>
+      </defs>
+      <g mask="url(#fx1-pen)">
+        <motion.text {...common} fill="none" stroke="#FF8FA3" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"
+          strokeDasharray="900" style={{ strokeDashoffset: dashOff, opacity: glow, filter: 'drop-shadow(0 0 6px rgba(255,77,122,0.8))' }}>{text}</motion.text>
+        <motion.text {...common} fill="#fff" style={{ opacity: fillOp, filter: 'drop-shadow(0 0 14px rgba(var(--tc-rgb,201,24,74),0.7))' }}>{text}</motion.text>
+      </g>
+    </svg>
+  )
+}
+
 function OpeningScene({ p, partners, coupleName, dateStr, totalDays, photo }) {
   const reduce = useSafeReducedMotion()
   const vw = useViewportWidth()
@@ -60,7 +87,9 @@ function OpeningScene({ p, partners, coupleName, dateStr, totalDays, photo }) {
   const outline     = useSpring(useTransform(p, [0.57, 0.62], [0, 1]), { stiffness: 200, damping: 16 })
   const titleOp     = useTransform(p, [0.64, 0.74], [0, 1])
   const titleY      = useTransform(p, [0.64, 0.74], [28, 0])
-  const dateOp      = useTransform(p, [0.72, 0.82], [0, 1])
+  const dateOp      = useTransform(p, [0.78, 0.86], [0, 1])
+  const dateLine    = useTransform(p, [0.8, 0.9], [0, 1])
+  const dateTrack   = useTransform(p, [0.78, 0.92], reduce ? ['0.14em', '0.14em'] : ['0.6em', '0.14em'])
   const daysOp      = useTransform(p, [0.8, 0.9], [0, 1])
   const glowScale   = useTransform(p, [0.5, 0.75], [0.4, 1.3])
   const glowOp      = useTransform(p, [0.5, 0.65], [0, 1])
@@ -120,14 +149,16 @@ function OpeningScene({ p, partners, coupleName, dateStr, totalDays, photo }) {
 
       {/* nomes + data */}
       <div className="absolute inset-x-0 top-[62%] px-6">
-        <motion.h1 className="font-black text-white text-4xl md:text-6xl tracking-tight"
-          style={{ opacity: titleOp, y: titleY, textShadow: '0 0 40px rgba(var(--tc-rgb,201,24,74),0.6)' }}>
-          {coupleName}
-        </motion.h1>
+        <h1 className="sr-only">{coupleName}</h1>
+        <Calligraphy text={coupleName} p={p} reduce={reduce} />
         {dateStr && (
-          <motion.p className="mt-3 text-white/60 text-sm font-semibold" style={{ opacity: dateOp }}>
-            juntos desde <span className="text-love-300">{dateStr}</span>
-          </motion.p>
+          <motion.div className="mt-2 flex items-center justify-center gap-3" style={{ opacity: dateOp }}>
+            <motion.span aria-hidden="true" className="h-px w-10 md:w-16 origin-right" style={{ scaleX: dateLine, background: 'linear-gradient(to left, #FF8FA3, transparent)' }} />
+            <motion.p className="text-white/70 text-[11px] md:text-xs font-bold uppercase" style={{ letterSpacing: dateTrack }}>
+              juntos desde <span className="text-love-300">{dateStr}</span>
+            </motion.p>
+            <motion.span aria-hidden="true" className="h-px w-10 md:w-16 origin-left" style={{ scaleX: dateLine, background: 'linear-gradient(to right, #FF8FA3, transparent)' }} />
+          </motion.div>
         )}
         {totalDays != null && (
           <motion.p className="mt-4 text-white/40 text-xs font-bold tracking-widest uppercase" style={{ opacity: daysOp }}>

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { motion, useTransform, useMotionValue, useAnimationFrame, useInView, useMotionValueEvent } from 'framer-motion'
+import { useSafeReducedMotion } from '../../lib/scrollMotion'
 import { StickyChapter, HeartGlyph, HeartBurst } from './StoryKit'
 
 /* ══════════════════════════════════════════════════
@@ -22,7 +23,7 @@ function Line({ x, y, color, label, labelOp }) {
         <path d={TRACK} fill="none" stroke={color} strokeWidth="7" strokeOpacity="0.18" strokeLinejoin="round" strokeLinecap="round" />
         <path d={TRACK} fill="none" stroke={color} strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round" />
       </motion.g>
-      <motion.text x="80" y="26" fill={color} fontSize="15" fontWeight="800" style={{ opacity: labelOp }}>{label}</motion.text>
+      <motion.text x="84" y="90" fill={color} fontSize="13" fontWeight="800" style={{ opacity: labelOp }}>{label}</motion.text>
     </motion.g>
   )
 }
@@ -30,6 +31,7 @@ function Line({ x, y, color, label, labelOp }) {
 function BeatScene({ p, names, totalMinutes }) {
   const sceneRef = useRef(null)
   const onScreen = useInView(sceneRef)
+  const reduce = useSafeReducedMotion()
   const sync = useTransform(p, [0.12, 0.62], [0, 1])
   const gap  = useTransform(sync, v => (1 - v) * 58)
   const yA   = useTransform(gap, g => -g)
@@ -41,7 +43,7 @@ function BeatScene({ p, names, totalMinutes }) {
   const xA = useMotionValue(0)
   const xB = useMotionValue(0)
   useAnimationFrame((_, delta) => {
-    if (!onScreen) return
+    if (!onScreen || reduce) return
     const dt = Math.min(delta, 60) / 1000
     const s = sync.get()
     const speedA = BEAT * 1.2                  // ~72 bpm
@@ -54,6 +56,10 @@ function BeatScene({ p, names, totalMinutes }) {
     xA.set(-(phaseA.current % BEAT))
     xB.set(-(phaseB.current % BEAT))
   })
+
+  const spike = x => Math.exp(-(((-x - 78) / 13) ** 2))
+  const pulseScale = useTransform(xA, x => 1 + 0.42 * spike(x))
+  const pulseGlow = useTransform(xA, x => spike(x))
 
   const bpmA = 72
   const bpmB = useTransform(sync, v => Math.round(87 - 15 * v))
@@ -86,13 +92,27 @@ function BeatScene({ p, names, totalMinutes }) {
       <div className="relative w-full max-w-3xl">
         <svg viewBox="0 0 600 180" className="w-full overflow-hidden" aria-hidden="true"
           style={{ maskImage: 'linear-gradient(90deg, transparent, black 12%, black 88%, transparent)', WebkitMaskImage: 'linear-gradient(90deg, transparent, black 12%, black 88%, transparent)' }}>
+          <defs>
+            <pattern id="fx1-ecg-grid" width="30" height="30" patternUnits="userSpaceOnUse">
+              <path d="M30 0H0V30" fill="none" stroke="rgba(255,255,255,0.07)" strokeWidth="1" />
+            </pattern>
+            <pattern id="fx1-ecg-grid-s" width="6" height="6" patternUnits="userSpaceOnUse">
+              <path d="M6 0H0V6" fill="none" stroke="rgba(255,255,255,0.03)" strokeWidth="0.5" />
+            </pattern>
+          </defs>
+          <rect width="600" height="180" fill="url(#fx1-ecg-grid-s)" />
+          <rect width="600" height="180" fill="url(#fx1-ecg-grid)" />
           <g transform="translate(0 30)">
             <Line x={xA} y={yA} color={COLOR_A} label={names[0]} labelOp={labelOp} />
             <Line x={xB} y={gap} color={COLOR_B} label={names[1]} labelOp={labelOp} />
           </g>
         </svg>
         <motion.div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ opacity: syncedOp }}>
-          <HeartGlyph className="w-10 h-10 animate-heartbeat" fill={COLOR_A} />
+          {/* o coração bate no instante em que o pico (onda R) da linha passa pelo centro */}
+          <motion.div style={{ scale: pulseScale }} className="relative">
+            <motion.span aria-hidden="true" className="absolute -inset-5 rounded-full" style={{ opacity: pulseGlow, background: 'radial-gradient(circle, rgba(255,77,122,0.55), transparent 65%)' }} />
+            <HeartGlyph className="relative w-10 h-10" fill={COLOR_A} />
+          </motion.div>
         </motion.div>
         {burst > 0 && <HeartBurst key={burst} color="#FF8FA3" />}
       </div>

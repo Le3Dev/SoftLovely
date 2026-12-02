@@ -22,6 +22,11 @@ function RevealScene({ p, photos, coupleName, dateStr }) {
   const outlineScale = useTransform(size, v => v / 100)
   const outlineOp   = useTransform(p, [0.3, 0.55], [1, 0])
   const photoScale  = useTransform(p, [0, 0.85], [reduce ? 1 : 1.35, 1])
+  /* "revelação" de polaroide: a foto nasce lavada de branco, sépia e sem contraste
+     e vai se revelando até as cores de verdade */
+  const develop     = useTransform(p, [0.14, 0.8], reduce ? [1, 1] : [0, 1])
+  const milkOp      = useTransform(develop, d => (1 - d) * 0.7)   /* camada de opacidade em vez de filter (muito mais leve) */
+  const photoTilt   = useTransform(p, [0, 0.85], [reduce ? 0 : -3, 0])
   const introOp     = useTransform(p, [0, 0.1, 0.24], [1, 1, 0])
   const captionOp   = useTransform(p, [0.7, 0.84], [0, 1])
   const captionY    = useTransform(p, [0.7, 0.84], [24, 0])
@@ -54,9 +59,10 @@ function RevealScene({ p, photos, coupleName, dateStr }) {
         {photos.map((url, i) => (
           <motion.img key={url + i} src={url} alt={coupleName}
             className="absolute inset-0 w-full h-full object-cover"
-            style={{ scale: photoScale, opacity: i === current ? 1 : 0, transition: 'opacity 1.2s ease' }}
+            style={{ scale: photoScale, rotate: photoTilt, opacity: i === current ? 1 : 0, transition: 'opacity 1.2s ease' }}
             onError={e => { e.currentTarget.style.display = 'none' }} />
         ))}
+        <motion.div aria-hidden="true" className="absolute inset-0 bg-[#f3e6d3]" style={{ opacity: milkOp }} />
         <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.75), transparent 45%, rgba(0,0,0,0.25))' }} />
       </motion.div>
 
