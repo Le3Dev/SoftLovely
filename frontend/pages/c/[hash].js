@@ -28,6 +28,8 @@ import { ThreadTimeline } from '../../components/story/ThreadTimeline'
 import { LoveUniverse } from '../../components/story/LoveUniverse'
 import { NextChapter } from '../../components/story/NextChapter'
 import { EnvelopeLetter } from '../../components/story/EnvelopeLetter'
+import { AsciiBouquet } from '../../components/story/AsciiBouquet'
+import { CursorTrail, ReadingRail } from '../../components/story/StoryFx'
 import { StoryFinale } from '../../components/story/StoryFinale'
 import { LoveGate } from '../../components/story/LoveGate'
 import { useStoryMusic, MusicPill } from '../../components/story/StoryMusic'
@@ -795,6 +797,8 @@ export default function CouplePage() {
 
       <SkyBackdrop rootRef={pageRef} />
       <TapHearts />
+      {gateDone && <CursorTrail color={themeColor} />}
+      {gateDone && <ReadingRail />}
       <StoryThread rootRef={pageRef} />
 
       {/* entrada: "você me ama?" — o primeiro toque também solta a música */}
@@ -841,6 +845,9 @@ export default function CouplePage() {
 
       {/* 11b. Escritos nas estrelas — os nomes de vocês em 3D, prontos para os Stories */}
       <StarNamesChapter names={names} />
+
+      {/* 11c. Buquê em ASCII — nasce caractere a caractere */}
+      <AsciiBouquet names={names} coupleName={coupleName} themeColor={themeColor} />
 
       {/* 12. O fio dá um laço: a história continua */}
       <StoryFinale totalDays={time?.totalDays} />
