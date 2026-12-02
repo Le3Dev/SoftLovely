@@ -7,8 +7,76 @@ import {
   ScrollNav, LoveMarquee, RevealHeading, DealIn, ParallaxWord,
   RedThreadSteps, PlansMeet, FooterSignature, useSafeReducedMotion, useScrollProgress,
 } from '../components/LandingScrollFx'
-import { RESPECT_REDUCED_MOTION } from '../lib/scrollMotion'
+import { RESPECT_REDUCED_MOTION, HEART_PATH } from '../lib/scrollMotion'
 import NamesInStars from '../components/landing/NamesInStars'
+import { ScrambleText, Magnetic, TiltGlow, CountUp, ClipSection, StarField, Icon } from '../components/landing/Fx'
+
+/* Estilos locais da landing: tokens, tipografia, botões, máscaras e keyframes.
+   Tokens: tinta #120A10 · rosa #FF5C7A · ouro #F2D49B · papel #F7EFE6 */
+function LandingStyles() {
+  return (
+    <style jsx global>{`
+      @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=DM+Mono:wght@400;500&display=swap');
+      .lp-display { font-family: 'Fraunces', Georgia, 'Times New Roman', serif; font-weight: 400; font-optical-sizing: auto; }
+      .lp-mono { font-family: 'DM Mono', ui-monospace, 'Courier New', monospace; }
+      .lp-mask { display: block; overflow: hidden; padding: 0.04em 0 0.12em; margin-bottom: -0.1em; }
+      .lp-rise { display: inline-block; transform: translateY(110%); animation: lpRise 0.95s cubic-bezier(.22,1,.36,1) forwards; }
+      @keyframes lpRise { to { transform: translateY(0); } }
+      .lp-hero .lp-spot { background: radial-gradient(320px circle at var(--sx, 70%) var(--sy, 40%), rgba(242,212,155,0.10), transparent 70%); }
+      .lp-star { position: absolute; border-radius: 9999px; opacity: .15; animation: lpTwinkle 3s ease-in-out infinite; }
+      @keyframes lpTwinkle { 0%, 100% { opacity: .12; transform: scale(.8); } 50% { opacity: .9; transform: scale(1.25); } }
+      .lp-float { animation: lpFloat 5s ease-in-out infinite; }
+      @keyframes lpFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+      /* formulário final — tema noturno (sobrescreve as utilitárias claras só dentro dele) */
+      .lp-form { background: linear-gradient(160deg, rgba(255,241,243,.08), rgba(255,241,243,.03)); border: 1px solid rgba(242,212,155,.22); color: #FFF1F3; }
+      .lp-form input, .lp-form textarea { background: rgba(255,255,255,.06); color: #FFF1F3; border-color: rgba(255,255,255,.22); color-scheme: dark; }
+      .lp-form input::placeholder, .lp-form textarea::placeholder { color: rgba(255,241,243,.55); }
+      .lp-form input:focus, .lp-form textarea:focus { border-color: #F2D49B; outline: 2px solid rgba(242,212,155,.35); outline-offset: 1px; }
+      .lp-form .text-gray-500 { color: rgba(255,241,243,.8); }
+      .lp-form .text-gray-400 { color: rgba(255,241,243,.65); }
+      .lp-form .text-gray-800 { color: #FFF1F3; }
+      .lp-form .text-love-600, .lp-form .text-love-500 { color: #FF9AAE; }
+      .lp-form .bg-white { background: #2A1520; border-color: rgba(255,255,255,.18); }
+      .lp-form hr, .lp-form .border-gray-100 { border-color: rgba(255,255,255,.12); }
+      .lp-form .border-gray-200, .lp-form .border-love-100, .lp-form .border-love-200 { border-color: rgba(255,255,255,.22); }
+      .lp-form .bg-love-50 { background: rgba(255,92,122,.14); }
+      .lp-form .bg-love-100 { background: rgba(255,92,122,.22); }
+      .lp-form .hover\\:bg-love-50:hover { background: rgba(255,92,122,.14); }
+      .lp-form .hover\\:border-love-400:hover, .lp-form .hover\\:border-love-200:hover { border-color: #F2D49B; }
+      .lp-form .border-love-500 { border-color: #FF5C7A; }
+      .lp-form .bg-amber-50 { background: rgba(242,212,155,.12); border-color: rgba(242,212,155,.4); }
+      .lp-form .text-amber-600 { color: #F2D49B; }
+      .lp-form .bg-green-50 { background: rgba(74,222,128,.12); border-color: rgba(74,222,128,.35); }
+      .lp-form .text-green-700 { color: #86EFAC; }
+      .lp-form .bg-red-50 { background: rgba(248,113,113,.14); border-color: rgba(248,113,113,.4); }
+      .lp-form .text-red-600 { color: #FCA5A5; }
+      .lp-form button:focus-visible, .lp-form label:focus-within { outline-color: #F2D49B; }
+      /* corações 3D ficam longe do bloco de texto: esmaecem à esquerda no desktop e ficam mais discretos no mobile */
+      .lp-hearts { opacity: .5; }
+      @media (min-width: 1024px) { .lp-hearts { opacity: 1; -webkit-mask-image: linear-gradient(to right, transparent 0%, transparent 38%, #000 62%); mask-image: linear-gradient(to right, transparent 0%, transparent 38%, #000 62%); } }
+      .lp-btn, .lp-btn-outline, .lp-btn-ghost {
+        display: inline-flex; align-items: center; gap: .6rem; min-height: 48px; padding: 0 1.8rem; border-radius: 9999px;
+        font-weight: 700; font-size: .95rem; letter-spacing: .01em; cursor: pointer;
+        transition: background-color .25s cubic-bezier(.22,1,.36,1), color .25s, border-color .25s, box-shadow .25s, transform .25s;
+      }
+      .lp-btn { background: #F2D49B; color: #2A1520; box-shadow: 0 10px 30px -10px rgba(242,212,155,.55); justify-content: center; }
+      .lp-btn:hover { background: #FFE6B8; box-shadow: 0 14px 38px -8px rgba(255,92,122,.55); }
+      .lp-btn:active, .lp-btn-outline:active { transform: scale(.97); }
+      .lp-btn-outline { border: 1.5px solid #2A1520; color: #2A1520; justify-content: center; }
+      .lp-btn-outline:hover { background: #2A1520; color: #F7EFE6; }
+      .lp-btn-ghost { border: 1px solid rgba(255,255,255,.3); color: #FFF1F3; }
+      .lp-btn-ghost:hover { background: #FFF1F3; color: #2A1520; }
+      .lp-btn:focus-visible, .lp-btn-outline:focus-visible, .lp-btn-ghost:focus-visible, .lp-link:focus-visible {
+        outline: 2px solid #FF5C7A; outline-offset: 3px;
+      }
+      .lp-link { position: relative; }
+      .lp-link::after { content: ''; position: absolute; left: 0; right: 0; bottom: 8px; height: 1px; background: currentColor; transform: scaleX(.3); transform-origin: left; transition: transform .3s cubic-bezier(.22,1,.36,1); }
+      .lp-link:hover::after { transform: scaleX(1); }
+      /* a preferência "reduzir movimento" segue a flag RESPECT_REDUCED_MOTION (lib/scrollMotion) */
+      ${RESPECT_REDUCED_MOTION ? '@media (prefers-reduced-motion: reduce) { .lp-star, .lp-float { animation: none; } .lp-rise { animation-duration: .01s; } }' : ''}
+    `}</style>
+  )
+}
 
 const HeroHearts3D = dynamic(() => import('../components/landing/HeroHearts3D'), { ssr: false, loading: () => null })
 
@@ -23,18 +91,29 @@ function extractSpotifyId(url) {
 
 /* ── Dados da pagina ───────────────────────────────── */
 const FEATURES = [
-  { emoji: '⏱️', title: 'Contador em tempo real',   desc: 'Anos, meses, dias, horas, minutos e segundos — atualizado a cada segundo.' },
-  { emoji: '📸', title: 'Fotos de voces',            desc: 'Exiba as fotos mais especiais com design elegante e animado.' },
-  { emoji: '🎵', title: 'Musica do Spotify',         desc: 'Cole o link do Spotify e o player completo aparece na pagina de voces.' },
-  { emoji: '🎬', title: 'Animacoes incriveis',       desc: 'Pagina com animacoes cinematicas — tipo um story do TikTok.' },
-  { emoji: '📱', title: 'Compartilhar nos Stories',  desc: 'Compartilhe direto nos Stories do Instagram com um toque.' },
+  { icon: 'clock', title: 'Contador em tempo real',   desc: 'Anos, meses, dias, horas, minutos e segundos — correndo ao vivo, do primeiro beijo até hoje.' },
+  { icon: 'photo', title: 'Fotos de vocês',            desc: 'Os retratos que mais dizem sobre vocês, em uma galeria que se move devagar.' },
+  { icon: 'note',  title: 'A música de vocês',         desc: 'Cole o link do Spotify e o player completo aparece na página.' },
+  { icon: 'film',  title: 'Página que vira filme',     desc: 'Rolou, mudou a cena. Feita para ser vista no celular, em tela cheia.' },
+  { icon: 'share', title: 'Direto nos Stories',        desc: 'Um toque e a surpresa vai para os Stories do Instagram.' },
 ]
 
 const STEPS = [
-  { num: '01', title: 'Escolha o plano',       desc: 'Basico ou Premium — cada um com recursos adaptados ao que voces precisam.' },
-  { num: '02', title: 'Preencha os dados',      desc: 'Nome, data, foto, musica do Spotify e (Premium) a historia de voces.' },
-  { num: '03', title: 'Surpreenda seu amor',    desc: 'Finalize o pagamento e receba o link e QR Code para a surpresa.' },
+  { num: '01', title: 'Escolha o plano',       desc: 'Básico ou Premium — cada um com o que vocês precisam.' },
+  { num: '02', title: 'Preencha os dados',      desc: 'Nome, data, foto, música do Spotify e (Premium) a história de vocês.' },
+  { num: '03', title: 'Surpreenda seu amor',    desc: 'Finalize o pagamento e receba o link e o QR Code da surpresa.' },
 ]
+
+/* contador do mockup do celular: tempo corrido ao vivo desde uma data fixa */
+function useTicker() {
+  const [now, setNow] = useState(null)
+  useEffect(() => {
+    setNow(Date.now())
+    const id = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(id)
+  }, [])
+  return now
+}
 
 const COLORS = [
   { name: 'Rosa',    value: '#C9184A' },
@@ -179,23 +258,61 @@ function SpotifyField({ value, onChange }) {
   )
 }
 
-/* ── Hero com parallax: texto sobe e some, celular "levanta" ──
-   a entrada inicial é CSS (não espera o JS hidratar para aparecer) */
+/* ── Hero: céu-noite editorial. Texto à esquerda (máscara + scramble),
+   celular que vira com o cursor à direita. Entrada inicial é CSS. ── */
 const heroItem = i => ({ animationDelay: `${0.1 + i * 0.12}s` })
+const SINCE = new Date(2022, 1, 14).getTime()
+
+function PhoneMock() {
+  const now = useTicker()
+  const d = now ? Math.max(0, now - SINCE) : 3 * 365.25 * 864e5
+  const years = Math.floor(d / (365.25 * 864e5))
+  const days = Math.floor((d % (365.25 * 864e5)) / 864e5)
+  const hours = Math.floor((d % 864e5) / 36e5)
+  const secs = Math.floor((d % 6e4) / 1e3)
+  return (
+    <TiltGlow className="rounded-[2rem]" glow="rgba(242,212,155,0.22)" max={12}>
+      <div className="lp-float">
+        <div className="rounded-[2rem] p-[1px]" style={{ background: 'linear-gradient(160deg, rgba(242,212,155,0.7), rgba(255,92,122,0.25) 45%, rgba(255,255,255,0.08))' }}>
+          <div className="relative rounded-[calc(2rem-1px)] overflow-hidden px-6 pt-7 pb-6 text-center"
+            style={{ background: 'linear-gradient(170deg, #26121D 0%, #170A12 100%)' }}>
+            <StarField />
+            <p className="relative lp-mono text-[10px] uppercase tracking-[0.25em] text-[#F2D49B] mb-5">softlovely.app / ana-e-pedro</p>
+            <div className="relative flex justify-center items-center gap-3 mb-4">
+              <span className="w-12 h-12 rounded-full border border-white/25 flex items-center justify-center lp-display text-xl text-white">A</span>
+              <svg viewBox="0 0 24 24" className="w-7 h-7 animate-heartbeat" aria-hidden="true"><path d={HEART_PATH} fill="#FF5C7A" /></svg>
+              <span className="w-12 h-12 rounded-full border border-white/25 flex items-center justify-center lp-display text-xl text-white">P</span>
+            </div>
+            <p className="relative lp-display text-3xl text-[#FFF1F3] italic">Ana &amp; Pedro</p>
+            <p className="relative lp-mono text-[10px] uppercase tracking-[0.18em] text-white/60 mt-1 mb-5">juntos desde 14.02.2022</p>
+            <div className="relative grid grid-cols-4 gap-1.5">
+              {[[years, 'anos'], [days, 'dias'], [hours, 'horas'], [secs, 'seg']].map(([n, l]) => (
+                <div key={l} className="border border-white/15 rounded-lg py-2">
+                  <div className="lp-display text-2xl text-white tabular-nums leading-none">{String(n).padStart(2, '0')}</div>
+                  <div className="lp-mono text-[9px] uppercase tracking-widest text-white/60 mt-1">{l}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </TiltGlow>
+  )
+}
 
 function LandingHero({ onCta }) {
   const ref = useRef(null)
   const reduce = useSafeReducedMotion()
   const scrollYProgress = useScrollProgress({ target: ref, offset: ['start start', 'end start'] })
-  const textY       = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -140])
+  const textY       = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -120])
   const textOpacity = useTransform(scrollYProgress, [0, 0.6], [1, 0])
-  const textScale   = useTransform(scrollYProgress, [0, 1], [1, reduce ? 1 : 0.9])
-  const phoneRotate = useTransform(scrollYProgress, [0, 0.55], [reduce ? 0 : 24, 0])
-  const phoneScale  = useTransform(scrollYProgress, [0, 0.55], [reduce ? 1 : 0.92, reduce ? 1 : 1.06])
-  const phoneY      = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -90])
+  const phoneRotate = useTransform(scrollYProgress, [0, 0.55], [reduce ? 0 : 20, 0])
+  const phoneScale  = useTransform(scrollYProgress, [0, 0.55], [reduce ? 1 : 0.94, reduce ? 1 : 1.04])
+  const phoneY      = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -80])
   const glowScale   = useTransform(scrollYProgress, [0, 1], [1, 1.8])
   const onScreen    = useInView(ref)
   const burstRef    = useRef(null)
+  const rafRef      = useRef(0)
 
   /* toque em qualquer lugar do hero (menos botões) solta corações 3D */
   const burst = e => {
@@ -203,66 +320,72 @@ function LandingHero({ onCta }) {
     const r = ref.current.getBoundingClientRect()
     burstRef.current?.(((e.clientX - r.left) / r.width) * 2 - 1, -(((e.clientY - r.top) / r.height) * 2 - 1))
   }
+  /* holofote que segue o cursor (1 atualização por frame) */
+  const spot = e => {
+    if (e.pointerType !== 'mouse' || rafRef.current) return
+    const { clientX, clientY } = e
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = 0
+      const r = ref.current?.getBoundingClientRect()
+      if (!r) return
+      ref.current.style.setProperty('--sx', `${clientX - r.left}px`)
+      ref.current.style.setProperty('--sy', `${clientY - r.top}px`)
+    })
+  }
 
   return (
-    <section ref={ref} onPointerDown={burst} className="relative overflow-hidden pt-28 pb-28 px-4"
-      style={{ background: 'linear-gradient(150deg, #4A0020 0%, #7B0033 35%, #C9184A 70%, #FF4D7A 100%)' }}>
+    <section ref={ref} onPointerDown={burst} onPointerMove={spot} className="lp-hero relative overflow-hidden pt-28 pb-24 px-5 md:px-8"
+      style={{ background: 'radial-gradient(ellipse 80% 60% at 78% 30%, #3A0F26 0%, #1B0B14 55%, #120A10 100%)' }}>
+      <StarField />
       <HeroHearts3D progress={scrollYProgress} burstRef={burstRef} running={onScreen} />
-      <motion.div className="absolute inset-0 pointer-events-none"
-        style={{ scale: glowScale, background: 'radial-gradient(ellipse 60% 50% at 50% 60%, rgba(255,77,122,0.18) 0%, transparent 70%)' }} />
+      <motion.div aria-hidden="true" className="absolute inset-0 pointer-events-none"
+        style={{ scale: glowScale, background: 'radial-gradient(ellipse 50% 45% at 70% 55%, rgba(255,92,122,0.16) 0%, transparent 70%)' }} />
+      <div aria-hidden="true" className="lp-spot absolute inset-0 pointer-events-none" />
 
-      <motion.div className="relative z-10 max-w-3xl mx-auto text-center"
-        style={{ y: textY, opacity: textOpacity, scale: textScale }}>
-        <div className="animate-fadeInUp inline-flex items-center gap-2 bg-white/10 border border-white/20 rounded-full px-4 py-2 text-white/80 text-sm font-medium mb-8"
-          style={heroItem(0)}>
-          <span className="animate-heartbeat">❤️</span>
-          A pagina mais especial do seu relacionamento
-        </div>
-        <h1 className="animate-fadeInUp text-5xl md:text-7xl font-black text-white leading-[1.1] mb-6 tracking-tight" style={heroItem(1)}>
-          Surpreenda quem<br />
-          <span style={{ color: '#FFB3C1' }}>voce ama</span>
-        </h1>
-        <p className="animate-fadeInUp text-white/70 text-lg md:text-xl max-w-xl mx-auto mb-10 leading-relaxed" style={heroItem(2)}>
-          Crie uma pagina animada e privada com contador, fotos, musica do Spotify e sua historia — para compartilhar nos Stories.
-        </p>
-        <div className="animate-fadeInUp" style={heroItem(3)}>
-          <button onClick={onCta}
-            className="inline-block bg-white text-love-600 font-black text-lg px-10 py-4 rounded-2xl shadow-2xl hover:shadow-love-400/40 transition-all hover:-translate-y-1">
-            Criar nossa pagina ✨
-          </button>
-          <p className="text-white/40 text-sm mt-4">Menos de 2 minutos · Pagamento seguro</p>
-          <p className="text-white/50 text-xs mt-6 select-none">💗 toque em qualquer lugar para espalhar amor</p>
-        </div>
-      </motion.div>
-
-      {/* Mockup — começa inclinado para trás e "levanta" com o scroll */}
-      <motion.div className="relative z-10 max-w-xs mx-auto mt-16"
-        style={{ rotateX: phoneRotate, scale: phoneScale, y: phoneY, transformPerspective: 1000 }}>
-        <div className="animate-fadeInScale" style={heroItem(4)}>
-        <div className="animate-float">
-          <div className="rounded-3xl overflow-hidden shadow-2xl border border-white/20"
-            style={{ background: 'linear-gradient(160deg, #7B0033, #C9184A)' }}>
-            <div className="p-6 text-center text-white">
-              <div className="flex justify-center items-center gap-3 mb-4">
-                <div className="w-14 h-14 rounded-full bg-white/20 flex items-center justify-center text-2xl border-2 border-white/30">👩</div>
-                <span className="text-3xl animate-heartbeat">❤️</span>
-                <div className="w-14 h-14 rounded-full bg-white/20 flex items-center justify-center text-2xl border-2 border-white/30">👨</div>
-              </div>
-              <p className="font-black text-xl mb-1">Ana & Pedro</p>
-              <p className="text-white/60 text-xs mb-4">juntos desde 14 de fev. de 2022</p>
-              <div className="grid grid-cols-3 gap-2">
-                {[['3','Anos'],['47','Dias'],['12','Horas']].map(([n,l]) => (
-                  <div key={l} className="bg-white/15 rounded-xl py-2">
-                    <div className="font-black text-2xl">{n}</div>
-                    <div className="text-white/60 text-xs">{l}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
+      <div className="relative z-10 max-w-6xl mx-auto grid lg:grid-cols-[1.25fr_1fr] gap-14 lg:gap-8 items-center min-h-[78svh]">
+        <motion.div style={{ y: textY, opacity: textOpacity }}>
+          <p className="animate-fadeInUp lp-mono text-[11px] md:text-xs uppercase tracking-[0.22em] text-[#F2D49B] mb-7 flex items-center gap-3" style={heroItem(0)}>
+            <span className="inline-block w-10 h-px bg-[#F2D49B]" />
+            Nº 001 — presente digital para dois
+          </p>
+          <h1 className="lp-display text-[3.4rem] sm:text-7xl lg:text-[6.6rem] leading-[0.95] tracking-[-0.03em] text-[#FFF1F3] mb-8" aria-label="Surpreenda quem você ama">
+            <span className="lp-mask" aria-hidden="true"><span className="lp-rise" style={{ animationDelay: '0.1s' }}><ScrambleText text="Surpreenda" delay={150} /></span></span>
+            <span className="lp-mask" aria-hidden="true"><span className="lp-rise" style={{ animationDelay: '0.25s' }}><ScrambleText text="quem você" delay={450} /></span></span>
+            <span className="lp-mask" aria-hidden="true"><span className="lp-rise italic text-[#FF5C7A]" style={{ animationDelay: '0.4s' }}><ScrambleText text="ama." delay={800} duration={900} /></span></span>
+          </h1>
+          <p className="animate-fadeInUp text-white/75 text-lg max-w-md leading-relaxed mb-10" style={heroItem(3)}>
+            Uma página privada com contador ao vivo, fotos, a música de vocês e a história inteira — pronta para mandar nos Stories.
+          </p>
+          <div className="animate-fadeInUp flex flex-wrap items-center gap-x-8 gap-y-5" style={heroItem(4)}>
+            <Magnetic>
+              <button onClick={onCta} className="lp-btn group">
+                Criar nossa página
+                <svg viewBox="0 0 24 24" className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+              </button>
+            </Magnetic>
+            <a href="#planos" className="lp-link lp-mono text-xs uppercase tracking-[0.18em] text-white/80 min-h-[44px] inline-flex items-center">ver planos</a>
           </div>
-        </div>
-        </div>
-      </motion.div>
+          <dl className="animate-fadeInUp mt-12 pt-5 border-t border-white/15 grid grid-cols-3 max-w-md gap-4" style={heroItem(5)}>
+            {[[<CountUp key="a" to={2} />, 'minutos para criar'], [<CountUp key="b" to={10} />, 'fotos no Premium'], [<CountUp key="c" to={1} />, 'QR Code só de vocês']].map(([n, l], i) => (
+              <div key={i}>
+                <dt className="lp-display text-4xl text-[#FFF1F3] leading-none">{n}</dt>
+                <dd className="lp-mono text-[10px] uppercase tracking-[0.14em] text-white/85 mt-2 leading-snug">{l}</dd>
+              </div>
+            ))}
+          </dl>
+        </motion.div>
+
+        <motion.div className="relative max-w-[18rem] w-full mx-auto lg:ml-auto lg:mr-6"
+          style={{ rotateX: phoneRotate, scale: phoneScale, y: phoneY, transformPerspective: 1000 }}>
+          <div className="animate-fadeInScale" style={heroItem(5)}>
+            <PhoneMock />
+          </div>
+          <p className="mt-8 text-center lp-mono text-[10px] uppercase tracking-[0.2em] text-white/75 select-none flex items-center justify-center gap-2">
+            <svg viewBox="0 0 24 24" className="w-3 h-3" aria-hidden="true"><path d={HEART_PATH} fill="#FF5C7A" /></svg>
+            toque no céu para soltar corações
+          </p>
+        </motion.div>
+      </div>
     </section>
   )
 }
@@ -457,7 +580,8 @@ export default function Home() {
 
   return (
     <MotionConfig reducedMotion={RESPECT_REDUCED_MOTION ? 'user' : 'never'}>
-    <div className="min-h-screen bg-white font-sans overflow-x-clip">
+    <div className="lp min-h-screen font-sans overflow-x-clip bg-[#120A10]">
+      <LandingStyles />
 
       {/* NAVBAR — coração do logo enche conforme o scroll */}
       <ScrollNav onCta={() => scrollTo('criar')} />
@@ -465,36 +589,38 @@ export default function Home() {
       {/* HERO */}
       <LandingHero onCta={() => scrollTo('criar')} />
 
-      {/* Fitas cruzadas entre o hero e as funcionalidades */}
+      {/* Fitas cruzadas entre o hero e as funcionalidades (aceleram com o scroll) */}
       <LoveMarquee />
 
-      {/* FEATURES */}
-      <section className="relative overflow-hidden py-24 px-4 bg-love-50">
-        <ParallaxWord className="text-[11rem] md:text-[20rem] text-love-200/50">amor</ParallaxWord>
-        <div className="relative z-10 max-w-5xl mx-auto">
-          <RevealHeading eyebrow="Funcionalidades" title="Tudo que o amor merece" />
-          <div className="grid md:grid-cols-3 gap-5">
-            {FEATURES.map(({ emoji, title, desc }, i) => (
-              <DealIn key={title} index={i}>
-                <div className="h-full bg-white rounded-2xl p-6 border border-love-100 shadow-sm hover:shadow-md hover:border-love-300 transition-all hover:-translate-y-1">
-                  <motion.div className="w-12 h-12 rounded-xl bg-love-100 flex items-center justify-center text-2xl mb-4"
-                    initial={{ scale: 0, rotate: -35 }} whileInView={{ scale: 1, rotate: 0 }} viewport={{ once: true }}
-                    transition={{ type: 'spring', stiffness: 260, damping: 12, delay: 0.3 + (i % 3) * 0.1 }}>
-                    {emoji}
-                  </motion.div>
-                  <h3 className="font-bold text-love-900 text-base mb-2">{title}</h3>
-                  <p className="text-gray-500 text-sm leading-relaxed">{desc}</p>
-                </div>
+      {/* FEATURES — papel creme; a seção "abre" com clip-path ao entrar */}
+      <ClipSection className="relative overflow-hidden pt-32 pb-28 px-5 md:px-8 bg-[#F7EFE6]">
+        <ParallaxWord className="text-[11rem] md:text-[22rem] text-[#C9184A]/10">amor</ParallaxWord>
+        <div className="relative z-10 max-w-6xl mx-auto">
+          <RevealHeading align="left" eyebrow="O que vem na página" title="Tudo que o amor merece" className="mb-14 max-w-2xl" />
+          <div className="grid md:grid-cols-6 gap-4 md:gap-5">
+            {FEATURES.map(({ icon, title, desc }, i) => (
+              <DealIn key={title} index={i} className={`${i < 2 ? 'md:col-span-3' : 'md:col-span-2'}`}>
+                <TiltGlow className="h-full rounded-3xl">
+                  <div className="h-full bg-[#FFFBF6] rounded-3xl p-7 border border-[#2A1520]/15 hover:border-[#C9184A]/60 transition-colors duration-300">
+                    <div className="flex items-start justify-between mb-10">
+                      <span className="w-12 h-12 rounded-full border border-[#2A1520]/25 flex items-center justify-center text-[#C9184A]"><Icon name={icon} /></span>
+                      <span className="lp-mono text-xs text-[#5B4651]">{String(i + 1).padStart(2, '0')}/05</span>
+                    </div>
+                    <h3 className="lp-display text-2xl text-[#2A1520] mb-2">{title}</h3>
+                    <p className="text-[#5B4651] text-sm leading-relaxed">{desc}</p>
+                  </div>
+                </TiltGlow>
               </DealIn>
             ))}
           </div>
         </div>
-      </section>
+      </ClipSection>
 
       {/* COMO FUNCIONA — "fio vermelho do destino" liga os passos */}
-      <section className="py-24 px-4 bg-white">
-        <div className="max-w-4xl mx-auto">
-          <RevealHeading eyebrow="Como funciona" title="3 passos simples" />
+      <section className="relative overflow-hidden py-28 px-5 md:px-8 bg-[#120A10]">
+        <StarField />
+        <div className="relative max-w-4xl mx-auto">
+          <RevealHeading dark eyebrow="Como funciona" title="Três passos, dois minutos" />
           <RedThreadSteps steps={STEPS} />
         </div>
       </section>
@@ -503,76 +629,78 @@ export default function Home() {
       <NamesInStars onUseNames={handleStarNames} />
 
       {/* PLANOS — os cards se encontram no meio */}
-      <section id="planos" className="py-24 px-4 bg-love-50">
+      <section id="planos" className="relative py-28 px-5 md:px-8 bg-[#F7EFE6]">
         <div className="max-w-3xl mx-auto">
-          <RevealHeading eyebrow="Planos" title="Escolha o de voces" />
+          <RevealHeading eyebrow="Planos" title="Escolha o de vocês" subtitle="Pagamento único. Sem mensalidade, sem surpresa na fatura." />
           <PlansMeet
             left={
-            <div className="h-full bg-white rounded-3xl p-8 border-2 border-love-100 shadow-sm">
-              <p className="text-gray-400 text-xs font-bold uppercase tracking-widest mb-1">Basico</p>
-              <div className="flex items-end gap-1 mb-1">
-                <span className="text-love-600 font-black text-4xl">R$14</span>
-                <span className="text-love-600 font-black text-2xl mb-0.5">,90</span>
+            <TiltGlow className="h-full rounded-3xl">
+            <div className="h-full bg-[#FFFBF6] rounded-3xl p-8 border border-[#2A1520]/25">
+              <p className="lp-mono text-[11px] uppercase tracking-[0.2em] text-[#5B4651] mb-3">Básico</p>
+              <div className="flex items-end gap-1 mb-1 text-[#2A1520]">
+                <span className="lp-display text-6xl leading-none">R$<CountUp to={14} /></span>
+                <span className="lp-display text-3xl mb-0.5">,90</span>
               </div>
-              <p className="text-gray-400 text-xs mb-6">pagamento unico</p>
-              <ul className="space-y-3 text-sm text-gray-600 mb-8">
-                {['Pagina animada personalizada','Contador em tempo real','Ate 3 fotos do casal','Musica do Spotify','QR Code exclusivo','Validade de 30 dias'].map(f => (
-                  <li key={f} className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-full bg-love-100 text-love-600 flex items-center justify-center text-xs font-bold flex-shrink-0">✓</span>
+              <p className="text-[#5B4651] text-xs mb-7">pagamento único</p>
+              <ul className="space-y-3 text-sm text-[#2A1520] mb-8">
+                {['Página animada personalizada','Contador em tempo real','Até 3 fotos do casal','Música do Spotify','QR Code exclusivo','Validade de 30 dias'].map(f => (
+                  <li key={f} className="flex items-center gap-3">
+                    <span className="w-5 h-5 rounded-full border border-[#C9184A]/60 text-[#C9184A] flex items-center justify-center text-[10px] font-bold flex-shrink-0">✓</span>
                     {f}
                   </li>
                 ))}
               </ul>
-              <button onClick={() => scrollAndSelectPlan(false)}
-                className="w-full py-3.5 rounded-xl border-2 border-love-300 text-love-600 font-bold hover:bg-love-50 transition text-sm">
-                Comecar agora
+              <button onClick={() => scrollAndSelectPlan(false)} className="lp-btn-outline w-full">
+                Começar agora
               </button>
             </div>
+            </TiltGlow>
             }
             right={
-            <div className="relative h-full rounded-3xl p-8 border-2 border-love-500 shadow-xl overflow-hidden"
-              style={{ background: 'linear-gradient(150deg, #4A0020 0%, #C9184A 100%)' }}>
-              <div className="absolute top-4 right-4 bg-white/20 text-white text-xs font-bold px-3 py-1 rounded-full border border-white/30">
-                Mais popular ❤️
+            <TiltGlow className="h-full rounded-3xl" glow="rgba(242,212,155,0.2)">
+            <div className="relative h-full rounded-3xl p-8 overflow-hidden border border-[#F2D49B]/60 shadow-2xl shadow-[#120A10]/40"
+              style={{ background: 'linear-gradient(160deg, #26121D 0%, #120A10 100%)' }}>
+              <StarField />
+              <span className="absolute top-5 right-5 lp-mono text-[10px] uppercase tracking-[0.18em] text-[#2A1520] bg-[#F2D49B] px-3 py-1.5 rounded-full">Mais escolhido</span>
+              <p className="relative lp-mono text-[11px] uppercase tracking-[0.2em] text-[#F2D49B] mb-3">Premium</p>
+              <div className="relative flex items-end gap-1 mb-1 text-[#FFF1F3]">
+                <span className="lp-display text-6xl leading-none">R$<CountUp to={19} /></span>
+                <span className="lp-display text-3xl mb-0.5">,90</span>
               </div>
-              <p className="text-white/60 text-xs font-bold uppercase tracking-widest mb-1">Premium</p>
-              <div className="flex items-end gap-1 mb-1">
-                <span className="text-white font-black text-4xl">R$19</span>
-                <span className="text-white font-black text-2xl mb-0.5">,90</span>
-              </div>
-              <p className="text-white/50 text-xs mb-6">pagamento unico · para sempre</p>
-              <ul className="space-y-3 text-sm text-white/80 mb-8">
-                {['Tudo do Basico','Ate 10 fotos do casal','Carta de amor personalizada','Timeline de momentos especiais','Cor do tema personalizada','Pagina sem prazo de validade'].map(f => (
-                  <li key={f} className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-full bg-white/20 text-white flex items-center justify-center text-xs font-bold flex-shrink-0">✓</span>
+              <p className="relative text-white/65 text-xs mb-7">pagamento único · para sempre</p>
+              <ul className="relative space-y-3 text-sm text-white/85 mb-8">
+                {['Tudo do Básico','Até 10 fotos do casal','Carta de amor personalizada','Timeline de momentos especiais','Cor do tema personalizada','Página sem prazo de validade'].map(f => (
+                  <li key={f} className="flex items-center gap-3">
+                    <span className="w-5 h-5 rounded-full border border-[#F2D49B]/70 text-[#F2D49B] flex items-center justify-center text-[10px] font-bold flex-shrink-0">✓</span>
                     {f}
                   </li>
                 ))}
               </ul>
-              <button onClick={() => scrollAndSelectPlan(true)}
-                className="w-full py-3.5 rounded-xl bg-white text-love-700 font-bold hover:bg-love-50 transition text-sm shadow-lg">
-                Quero o Premium ✨
+              <button onClick={() => scrollAndSelectPlan(true)} className="lp-btn relative w-full justify-center">
+                Quero o Premium
               </button>
             </div>
+            </TiltGlow>
             }
           />
         </div>
       </section>
 
       {/* FORMULARIO */}
-      <section id="criar" className="py-24 px-4"
-        style={{ background: 'linear-gradient(160deg, #4A0020 0%, #C9184A 60%, #FF4D7A 100%)' }}>
-        <div className="max-w-xl mx-auto">
+      <ClipSection id="criar" className="relative overflow-hidden pt-28 pb-24 px-4"
+        style={{ background: 'radial-gradient(ellipse 70% 50% at 50% 0%, #4A1230 0%, #1B0B14 60%, #120A10 100%)' }}>
+        <StarField />
+        <div className="relative max-w-xl mx-auto">
           <div className="text-center mb-10">
-            <motion.div className="inline-block mb-4"
+            <motion.div className="inline-block mb-5"
               initial={{ scale: 0, rotate: -25 }} whileInView={{ scale: 1, rotate: 0 }} viewport={{ once: true }}
               transition={{ type: 'spring', stiffness: 220, damping: 10 }}>
-              <span className="text-5xl animate-heartbeat inline-block">❤️</span>
+              <svg viewBox="0 0 24 24" className="w-12 h-12 animate-heartbeat" aria-hidden="true"><path d={HEART_PATH} fill="#FF5C7A" /></svg>
             </motion.div>
-            <RevealHeading dark className="" title="Crie a pagina de voces" subtitle="Preencha e surpreenda quem voce ama" />
+            <RevealHeading dark className="" eyebrow="Último passo" title="Crie a página de vocês" subtitle="Preencha e surpreenda quem você ama" />
           </div>
 
-          <motion.form onSubmit={handleSubmit} className="bg-white rounded-3xl p-8 shadow-2xl space-y-5"
+          <motion.form onSubmit={handleSubmit} className="lp-form rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5"
             initial={{ opacity: 0, y: 80, rotateX: 14 }}
             whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
             viewport={{ once: true, amount: 0.1 }}
@@ -592,16 +720,16 @@ export default function Home() {
                       <p className={`font-black text-xl leading-none ${isPremium ? 'text-white' : 'text-love-600'}`}>
                         {isPremium ? 'R$19' : 'R$14'}<span className="text-base">,90</span>
                       </p>
-                      <p className={`text-xs font-bold mt-1 ${isPremium ? 'text-white/70' : 'text-gray-500'}`}>
-                        {isPremium ? 'Premium' : 'Basico'}
+                      <p className={`text-xs font-bold mt-1 ${isPremium ? 'text-white/90' : 'text-gray-500'}`}>
+                        {isPremium ? 'Premium' : 'Básico'}
                       </p>
                     </div>
                     <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold ${isPremium ? 'bg-white/20 text-white' : 'bg-love-100 text-love-600'}`}>
                       <span>✓</span> Plano confirmado
                     </div>
                   </div>
-                  <p className={`text-xs mt-2 ${isPremium ? 'text-white/50' : 'text-gray-400'}`}>
-                    Para trocar de plano, recarregue a pagina e comece novamente.
+                  <p className={`text-xs mt-2 ${isPremium ? 'text-white/85' : 'text-gray-400'}`}>
+                    Para trocar de plano, recarregue a página e comece novamente.
                   </p>
                 </div>
               ) : (
@@ -618,8 +746,8 @@ export default function Home() {
                       </div>
                     )}
                     <p className="font-black text-love-600 text-xl leading-none">R$14<span className="text-base">,90</span></p>
-                    <p className="text-xs font-bold text-gray-500 mt-1">Basico</p>
-                    <p className="text-xs text-gray-400 mt-2 leading-relaxed">Ate 3 fotos · Musica<br />QR Code · 30 dias</p>
+                    <p className="text-xs font-bold text-gray-500 mt-1">Básico</p>
+                    <p className="text-xs text-gray-400 mt-2 leading-relaxed">Até 3 fotos · Música<br />QR Code · 30 dias</p>
                   </button>
 
                   {/* Premium */}
@@ -628,20 +756,20 @@ export default function Home() {
                       isPremium ? 'border-love-500 shadow-md' : 'border-gray-200 hover:border-love-200'
                     }`}
                     style={isPremium ? { background: 'linear-gradient(135deg, #4A0020, #C9184A)' } : {}}>
-                    <div className="absolute top-2 right-2 rounded-full px-1.5 py-0.5"
-                      style={{ fontSize: '8px', fontWeight: 700, color: isPremium ? 'white' : '#C9184A', background: isPremium ? 'rgba(255,255,255,0.2)' : '#FFF0F4' }}>
+                    <div className="lp-mono absolute -top-2.5 left-3 rounded-full px-2 py-0.5 bg-[#F2D49B] text-[#2A1520]"
+                      style={{ fontSize: '10px', fontWeight: 500, letterSpacing: '0.08em' }}>
                       POPULAR
                     </div>
                     {isPremium && (
-                      <div className="absolute top-2 right-14 w-5 h-5 rounded-full bg-white/30 flex items-center justify-center">
+                      <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-white/30 flex items-center justify-center">
                         <span className="text-white text-xs font-bold">✓</span>
                       </div>
                     )}
                     <p className={`font-black text-xl leading-none ${isPremium ? 'text-white' : 'text-love-600'}`}>
                       R$19<span className="text-base">,90</span>
                     </p>
-                    <p className={`text-xs font-bold mt-1 ${isPremium ? 'text-white/70' : 'text-gray-500'}`}>Premium</p>
-                    <p className={`text-xs mt-2 leading-relaxed ${isPremium ? 'text-white/60' : 'text-gray-400'}`}>
+                    <p className={`text-xs font-bold mt-1 ${isPremium ? 'text-white/90' : 'text-gray-500'}`}>Premium</p>
+                    <p className={`text-xs mt-2 leading-relaxed ${isPremium ? 'text-white/90' : 'text-gray-400'}`}>
                       10 fotos · Carta de amor<br />Timeline · Para sempre
                     </p>
                   </button>
@@ -650,7 +778,7 @@ export default function Home() {
 
               {!formStarted && (
                 <p className="text-center text-xs mt-3 font-semibold text-love-500">
-                  {isPremium ? '✨ Plano Premium selecionado' : '📦 Plano Basico selecionado'}
+                  {isPremium ? 'Plano Premium selecionado' : 'Plano Básico selecionado'}
                 </p>
               )}
             </div>
@@ -666,7 +794,7 @@ export default function Home() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Data de inicio do relacionamento</label>
+              <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Data de início do relacionamento</label>
               <input type="date" name="anniversaryDate" value={form.anniversaryDate} onChange={handleChange} required
                 className="w-full border-2 border-love-100 rounded-xl px-4 py-3 text-sm focus:border-love-400 focus:outline-none transition font-medium" />
               {previewDate && <p className="text-love-500 text-xs mt-1.5 font-semibold">❤️ Juntos desde {previewDate}</p>}
@@ -705,7 +833,7 @@ export default function Home() {
                 {/* Cor do tema */}
                 <div>
                   <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">
-                    Cor do tema <span className="normal-case font-normal text-gray-400">(personaliza as cores da pagina)</span>
+                    Cor do tema <span className="normal-case font-normal text-gray-400">(personaliza as cores da página)</span>
                   </label>
                   <div className="flex gap-3 flex-wrap">
                     {COLORS.map(c => (
@@ -714,7 +842,7 @@ export default function Home() {
                         className="w-9 h-9 rounded-full transition-all duration-200"
                         style={{
                           background: c.value,
-                          boxShadow: form.themeColor === c.value ? `0 0 0 3px white, 0 0 0 5px ${c.value}` : 'none',
+                          boxShadow: form.themeColor === c.value ? `0 0 0 3px #1B0B14, 0 0 0 5px ${c.value}` : 'none',
                           transform: form.themeColor === c.value ? 'scale(1.15)' : 'scale(1)',
                         }} />
                     ))}
@@ -726,17 +854,17 @@ export default function Home() {
                 {/* Carta de amor */}
                 <div>
                   <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">
-                    Carta de amor <span className="normal-case font-normal text-gray-400">(mensagem direta para seu parceiro — aparece na pagina)</span>
+                    Carta de amor <span className="normal-case font-normal text-gray-400">(mensagem direta para seu parceiro — aparece na página)</span>
                   </label>
                   <textarea value={form.loveMessage} onChange={e => set('loveMessage', e.target.value)}
-                    placeholder="Meu amor, quando estou com voce eu sinto que o mundo para... escreva o que o seu coracao mandar ❤️"
+                    placeholder="Meu amor, quando estou com você eu sinto que o mundo para... escreva o que o seu coração mandar ❤️"
                     rows={5} className="w-full border-2 border-love-100 rounded-xl px-4 py-3 text-sm focus:border-love-400 focus:outline-none transition resize-none font-medium" />
                 </div>
 
                 {/* Timeline de momentos */}
                 <div>
                   <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">
-                    Momentos especiais <span className="normal-case font-normal text-gray-400">(ate 5 — aparecem como timeline na pagina)</span>
+                    Momentos especiais <span className="normal-case font-normal text-gray-400">(até 5 — aparecem como timeline na página)</span>
                   </label>
                   <div className="space-y-3">
                     {form.timelineEvents.map((ev, i) => (
@@ -748,7 +876,7 @@ export default function Home() {
                         <input type="text" placeholder="Ex: Primeiro beijo, Nossa primeira viagem..." value={ev.title}
                           onChange={e => updateTimelineEvent(i, 'title', e.target.value)}
                           className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:border-love-400 focus:outline-none" />
-                        <textarea placeholder="Descricao (opcional)..." value={ev.description} rows={2}
+                        <textarea placeholder="Descrição (opcional)..." value={ev.description} rows={2}
                           onChange={e => updateTimelineEvent(i, 'description', e.target.value)}
                           className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:border-love-400 focus:outline-none resize-none" />
                       </div>
@@ -771,8 +899,8 @@ export default function Home() {
             <div>
               <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">
                 {isPremium
-                  ? <>Fotos de voces <span className="normal-case font-normal text-gray-400">(ate 10 fotos — plano Premium)</span></>
-                  : <>Fotos do casal <span className="normal-case font-normal text-gray-400">(ate 3 fotos — plano Basico)</span></>
+                  ? <>Fotos de vocês <span className="normal-case font-normal text-gray-400">(até 10 fotos — plano Premium)</span></>
+                  : <>Fotos do casal <span className="normal-case font-normal text-gray-400">(até 3 fotos — plano Básico)</span></>
                 }
               </label>
 
@@ -785,7 +913,7 @@ export default function Home() {
                     <span className="text-sm text-gray-500 font-medium">
                       {isPremium ? 'Clique para adicionar fotos' : 'Clique para adicionar a foto'}
                     </span>
-                    <span className="text-xs text-gray-400">So voces terao acesso — pagina 100% privada</span>
+                    <span className="text-xs text-gray-400">Só vocês terão acesso — página 100% privada</span>
                   </label>
                   <input id="fotos" type="file" multiple={isPremium} accept="image/*" onChange={addPhotos} className="hidden" />
                 </>
@@ -793,7 +921,7 @@ export default function Home() {
 
               {!isPremium && form.photos.length >= 1 && (
                 <p className="text-xs text-amber-600 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mt-1">
-                  Plano Basico permite apenas 1 foto. Quer mais fotos? Selecione o Premium acima.
+                  Plano Básico permite apenas 1 foto. Quer mais fotos? Selecione o Premium acima.
                 </p>
               )}
 
@@ -817,20 +945,19 @@ export default function Home() {
             )}
 
             <button type="submit" disabled={loading}
-              className="w-full py-4 rounded-xl font-black text-base text-white transition-all disabled:opacity-60 disabled:cursor-not-allowed shadow-lg"
-              style={{ background: loading ? '#ccc' : 'linear-gradient(135deg, #C9184A, #FF4D7A)' }}>
-              {loading ? '❤️ Criando...' : `Criar nossa pagina ${isPremium ? 'Premium' : 'Basica'} ❤️`}
+              className="lp-btn w-full rounded-xl py-4 text-base disabled:opacity-60 disabled:cursor-not-allowed">
+              {loading ? '❤️ Criando...' : `Criar nossa página ${isPremium ? 'Premium' : 'Básica'} ❤️`}
             </button>
             <p className="text-center text-gray-400 text-xs">Pagamento seguro via Stripe 🔒</p>
           </motion.form>
         </div>
-      </section>
+      </ClipSection>
 
       {/* FOOTER */}
-      <footer className="py-10 px-4 text-center bg-love-900">
-        <span className="text-white/30 text-xl animate-heartbeat inline-block">❤️</span>
+      <footer className="py-14 px-4 text-center bg-[#120A10] border-t border-white/10">
+        <svg viewBox="0 0 24 24" className="w-6 h-6 mx-auto animate-heartbeat opacity-70" aria-hidden="true"><path d={HEART_PATH} fill="#FF5C7A" /></svg>
         <FooterSignature />
-        <p className="text-white/30 text-xs mt-1">Feito com amor para casais apaixonados · 2026</p>
+        <p className="lp-mono text-[11px] uppercase tracking-[0.18em] text-white/55 mt-3">Feito com amor para casais apaixonados · 2026</p>
       </footer>
     </div>
     </MotionConfig>

@@ -48,7 +48,7 @@ export default function NamesInStars({ onUseNames }) {
         {mounted && (
           <StarNamesScene names={names} active={active} running={near} burstKey={burstKey} />
         )}
-        <p className="absolute bottom-1 inset-x-0 text-center text-white/35 text-xs pointer-events-none">
+        <p className="absolute bottom-1 inset-x-0 text-center text-white/80 text-sm pointer-events-none">
           toque nas estrelas ✨
         </p>
       </div>
@@ -57,13 +57,13 @@ export default function NamesInStars({ onUseNames }) {
         <div className="flex items-center gap-2 bg-white/10 border border-white/15 backdrop-blur rounded-2xl p-2 shadow-2xl shadow-black/30">
           <input value={n1} onChange={e => setN1(e.target.value)} maxLength={14} placeholder={DEFAULT_NAMES[0]}
             aria-label="Primeiro nome"
-            className="flex-1 min-w-0 bg-transparent text-white placeholder-white/30 text-center font-script font-bold text-2xl px-3 py-2 rounded-xl focus:outline-none focus:bg-white/5" />
+            className="flex-1 min-w-0 bg-transparent text-white placeholder-white/80 text-center font-script font-bold text-2xl px-3 py-2 rounded-xl focus:outline-none focus:bg-white/5" />
           <svg viewBox="0 0 24 24" className="w-5 h-5 shrink-0 animate-heartbeat" aria-hidden="true">
             <path d={HEART_PATH} fill="#FF4D7A" />
           </svg>
           <input value={n2} onChange={e => setN2(e.target.value)} maxLength={14} placeholder={DEFAULT_NAMES[1]}
             aria-label="Segundo nome"
-            className="flex-1 min-w-0 bg-transparent text-white placeholder-white/30 text-center font-script font-bold text-2xl px-3 py-2 rounded-xl focus:outline-none focus:bg-white/5" />
+            className="flex-1 min-w-0 bg-transparent text-white placeholder-white/80 text-center font-script font-bold text-2xl px-3 py-2 rounded-xl focus:outline-none focus:bg-white/5" />
         </div>
 
         <button type="button" onClick={() => onUseNames?.(`${names[0]} e ${names[1]}`)}

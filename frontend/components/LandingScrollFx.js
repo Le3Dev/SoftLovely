@@ -57,15 +57,18 @@ export function ScrollNav({ onCta }) {
   useMotionValueEvent(scrollY, 'change', v => setScrolled(v > 24))
 
   return (
-    <nav className={`fixed top-0 inset-x-0 z-50 bg-white/80 backdrop-blur border-b border-love-100 px-6 transition-[padding,box-shadow] duration-300 ${scrolled ? 'py-2.5 shadow-lg shadow-love-900/5' : 'py-4'}`}>
+    <nav aria-label="Principal" className={`fixed top-0 inset-x-0 z-50 backdrop-blur-md border-b border-white/10 px-5 md:px-8 transition-[padding,background-color] duration-300 ${scrolled ? 'py-2 bg-[#120A10]/85' : 'py-4 bg-[#120A10]/30'}`}>
       <div className="max-w-6xl mx-auto flex items-center justify-between">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           <LiquidHeart progress={progress} />
-          <span className="font-black text-love-700 text-xl tracking-tight">SoftLovely</span>
+          <span className="lp-display text-[#FFF1F3] text-2xl leading-none tracking-tight">Soft<em className="not-italic text-[#FF5C7A]">Lovely</em></span>
         </div>
-        <button onClick={onCta} className="btn-love text-sm py-2.5 px-5 whitespace-nowrap">
-          Criar minha pagina
-        </button>
+        <div className="flex items-center gap-5">
+          <a href="#planos" className="hidden sm:inline lp-mono text-[11px] uppercase tracking-[0.18em] text-white/70 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F2D49B] focus-visible:outline-offset-4 transition-colors">Planos</a>
+          <button onClick={onCta} className="lp-btn-ghost min-h-[44px] px-5 text-sm whitespace-nowrap">
+            Criar minha página
+          </button>
+        </div>
       </div>
       <motion.div aria-hidden="true" className="absolute left-0 right-0 -bottom-px h-[3px] origin-left"
         style={{ scaleX: progress, background: 'linear-gradient(90deg, #FF8FA3, #C9184A 60%, #FF4D7A)' }} />
@@ -75,8 +78,8 @@ export function ScrollNav({ onCta }) {
 
 /* ── Fitas cruzadas com palavras — aceleram com a velocidade do scroll ── */
 const MARQUEE_WORDS = [
-  'Contador em tempo real', 'Fotos de vocês', 'Música do Spotify', 'Carta de amor',
-  'Linha do tempo', 'Caixa surpresa', 'QR Code exclusivo', 'Para sempre',
+  'Contador em tempo real', 'Fotos de vocês', 'Música do Spotify', 'Carta de amor (Premium)',
+  'Linha do tempo', 'QR Code exclusivo', 'Para sempre',
 ]
 
 function MarqueeRow({ baseVelocity, className, style, textClass, heartColor }) {
@@ -119,24 +122,24 @@ function MarqueeRow({ baseVelocity, className, style, textClass, heartColor }) {
 export function LoveMarquee() {
   return (
     <div aria-hidden="true" className="relative z-20 h-32 -my-16 pointer-events-none select-none">
-      <MarqueeRow baseVelocity={-1.1} heartColor="#FF4D7A"
-        className="absolute -left-[5%] -right-[5%] top-1/2 -translate-y-1/2 -rotate-3 py-3.5 bg-white border-y border-love-100 shadow-xl shadow-love-900/10"
-        textClass="text-love-600 font-black text-base md:text-lg uppercase tracking-wide" />
-      <MarqueeRow baseVelocity={1.1} heartColor="#FFCCD5"
-        className="absolute -left-[5%] -right-[5%] top-1/2 -translate-y-1/2 rotate-2 py-3.5 shadow-2xl shadow-love-900/30"
-        style={{ background: 'linear-gradient(90deg, #7B0033, #C9184A 50%, #FF4D7A)' }}
-        textClass="text-white font-black text-base md:text-lg uppercase tracking-wide" />
+      <MarqueeRow baseVelocity={-1.1} heartColor="#C9184A"
+        className="absolute -left-[5%] -right-[5%] top-1/2 -translate-y-1/2 -rotate-2 py-3.5 bg-[#F7EFE6] shadow-xl shadow-black/30"
+        textClass="lp-display italic text-[#2A1520] text-xl md:text-2xl" />
+      <MarqueeRow baseVelocity={1.1} heartColor="#2A1520"
+        className="absolute -left-[5%] -right-[5%] top-1/2 -translate-y-1/2 rotate-[1.5deg] py-3 shadow-2xl shadow-black/40"
+        style={{ background: '#F2D49B' }}
+        textClass="lp-mono text-[#2A1520] text-xs md:text-sm uppercase tracking-[0.22em]" />
     </div>
   )
 }
 
 /* ── Traço à mão com um coração no meio — desenha ao aparecer ── */
-function HeartUnderline({ dark }) {
+function HeartUnderline({ dark, left }) {
   return (
-    <svg viewBox="0 0 200 30" className="mx-auto mt-3 w-40 h-6 overflow-visible" fill="none" aria-hidden="true">
+    <svg viewBox="0 0 200 30" className={`${left ? '' : 'mx-auto'} mt-3 w-40 h-6 overflow-visible`} fill="none" aria-hidden="true">
       <motion.path
         d="M6 20 C40 18, 70 30, 100 24 C90 18, 82 8, 91 4 C96 2, 100 5, 100 9 C100 5, 104 2, 109 4 C118 8, 110 18, 100 24 C130 30, 160 18, 194 20"
-        stroke={dark ? '#FFCCD5' : '#FF4D7A'} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
+        stroke={dark ? '#F2D49B' : '#C9184A'} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
         initial={{ pathLength: 0, opacity: 0 }}
         whileInView={{ pathLength: 1, opacity: 1 }}
         viewport={{ once: true, amount: 1 }}
@@ -146,20 +149,20 @@ function HeartUnderline({ dark }) {
 }
 
 /* ── Título de seção: palavras sobem de dentro de uma máscara ── */
-export function RevealHeading({ eyebrow, title, subtitle, dark = false, className = 'mb-16' }) {
+export function RevealHeading({ eyebrow, title, subtitle, dark = false, className = 'mb-16', align = 'center' }) {
   const words = title.split(' ')
   return (
-    <div className={`text-center ${className}`}>
+    <div className={`${align === 'left' ? 'text-left' : 'text-center'} ${className}`}>
       {eyebrow && (
-        <motion.p className={`font-bold text-sm uppercase mb-3 ${dark ? 'text-love-200' : 'text-love-500'}`}
+        <motion.p className={`lp-mono text-xs uppercase mb-4 ${dark ? 'text-[#F2D49B]' : 'text-[#B3123F]'}`}
           initial={{ opacity: 0, letterSpacing: '0.6em' }}
-          whileInView={{ opacity: 1, letterSpacing: '0.1em' }}
+          whileInView={{ opacity: 1, letterSpacing: '0.2em' }}
           viewport={{ once: true, amount: 0.8 }}
           transition={{ duration: 1, ease: EASE }}>
           {eyebrow}
         </motion.p>
       )}
-      <motion.h2 className={`text-4xl font-black ${dark ? 'text-white mb-2' : 'text-love-900'}`}
+      <motion.h2 className={`lp-display text-4xl md:text-6xl leading-[1.05] tracking-tight ${dark ? 'text-[#FFF1F3] mb-3' : 'text-[#2A1520] mb-3'}`}
         initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.6 }}
         variants={{ hidden: {}, show: { transition: { staggerChildren: 0.08, delayChildren: 0.1 } } }}>
         {words.map((w, i) => (
@@ -175,13 +178,13 @@ export function RevealHeading({ eyebrow, title, subtitle, dark = false, classNam
         ))}
       </motion.h2>
       {subtitle && (
-        <motion.p className={dark ? 'text-white/60' : 'text-gray-500'}
+        <motion.p className={`max-w-md mx-auto ${dark ? 'text-white/70' : 'text-[#5B4651]'}`}
           initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }} transition={{ duration: 0.6, delay: 0.5 }}>
           {subtitle}
         </motion.p>
       )}
-      <HeartUnderline dark={dark} />
+      <HeartUnderline dark={dark} left={align === 'left'} />
     </div>
   )
 }
@@ -244,10 +247,10 @@ function ThreadStep({ step, index, total, progress, reduce, stepRef }) {
   return (
     <div ref={stepRef} className="relative flex gap-5 text-left md:block md:text-center">
       <motion.div style={{ scale }}
-        className="relative z-10 w-16 h-16 shrink-0 rounded-2xl md:mx-auto md:mb-5 flex items-center justify-center font-black text-2xl bg-love-100">
-        <motion.div className="absolute inset-0 rounded-2xl" style={{ opacity: fill, background: 'linear-gradient(135deg, #C9184A, #FF4D7A)' }} />
+        className="relative z-10 w-16 h-16 shrink-0 rounded-full md:mx-auto md:mb-5 flex items-center justify-center lp-display text-2xl bg-[#2A1520] border border-white/15">
+        <motion.div className="absolute inset-0 rounded-full" style={{ opacity: fill, background: 'linear-gradient(135deg, #C9184A, #FF5C7A)' }} />
         {reached && !reduce && (
-          <motion.span className="absolute inset-0 rounded-2xl border-2 border-love-400"
+          <motion.span className="absolute inset-0 rounded-full border-2 border-love-400"
             initial={{ scale: 1, opacity: 0.8 }} animate={{ scale: 1.9, opacity: 0 }}
             transition={{ duration: 0.9, ease: 'easeOut' }} />
         )}
@@ -263,8 +266,8 @@ function ThreadStep({ step, index, total, progress, reduce, stepRef }) {
       </motion.div>
 
       <motion.div style={{ opacity: textOpacity, y: textY }} className="pt-1 md:pt-0">
-        <h3 className="font-bold text-love-900 text-lg mb-2">{step.title}</h3>
-        <p className="text-gray-500 text-sm leading-relaxed">{step.desc}</p>
+        <h3 className="lp-display text-[#FFF1F3] text-2xl mb-2">{step.title}</h3>
+        <p className="text-white/70 text-sm leading-relaxed">{step.desc}</p>
       </motion.div>
     </div>
   )
@@ -315,7 +318,7 @@ export function RedThreadSteps({ steps }) {
               <stop offset="100%" stopColor="#FF4D7A" />
             </linearGradient>
           </defs>
-          <path d={THREAD_PATH} stroke="#FFCCD5" strokeWidth="2.5" strokeDasharray="1 10" strokeLinecap="round" />
+          <path d={THREAD_PATH} stroke="rgba(255,204,213,0.35)" strokeWidth="2.5" strokeDasharray="1 10" strokeLinecap="round" />
           <motion.path ref={pathRef} d={THREAD_PATH} stroke="url(#sl-thread-grad)" strokeWidth="3.5" strokeLinecap="round"
             style={{ pathLength: progress }} />
         </svg>
@@ -326,7 +329,7 @@ export function RedThreadSteps({ steps }) {
 
       {/* fio — mobile */}
       <div aria-hidden="true" className="md:hidden absolute left-8 top-8 w-0.5 -translate-x-1/2 pointer-events-none" style={{ bottom: lineBottom }}>
-        <div className="absolute inset-0 rounded-full bg-love-100" />
+        <div className="absolute inset-0 rounded-full bg-white/15" />
         <motion.div className="absolute inset-0 rounded-full origin-top"
           style={{ scaleY: progress, background: 'linear-gradient(#FF8FA3, #C9184A)' }} />
         <motion.div className="absolute left-1/2" style={{ top: mobileHeartTop, x: '-50%', y: '-50%', opacity: heartOpacity }}>
@@ -381,7 +384,7 @@ export function PlansMeet({ left, right }) {
 export function FooterSignature() {
   const letters = 'SoftLovely'.split('')
   return (
-    <motion.p aria-label="SoftLovely" className="font-black text-white text-xl mt-2 tracking-tight"
+    <motion.p aria-label="SoftLovely" className="lp-display text-[#FFF1F3] text-4xl mt-2 tracking-tight"
       initial="hidden" whileInView="show" viewport={{ once: true }}
       variants={{ hidden: {}, show: { transition: { staggerChildren: 0.05 } } }}>
       {letters.map((l, i) => (

@@ -182,7 +182,7 @@ export default function HeroHearts3D({ progress, burstRef, running = true }) {
   }, [])
 
   return (
-    <div aria-hidden="true" className="absolute inset-0 pointer-events-none">
+    <div aria-hidden="true" className="lp-hearts absolute inset-0 z-0 pointer-events-none">
       <Canvas
         frameloop={running ? 'always' : 'never'}
         camera={{ position: [0, 0, CAM_Z], fov: 42 }}
@@ -190,7 +190,7 @@ export default function HeroHearts3D({ progress, burstRef, running = true }) {
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
         style={{ background: 'transparent' }}
       >
-        <fog attach="fog" args={['#8A0A3A', 7, 18]} />
+        <fog attach="fog" args={['#1B0B14', 7, 18]} />
         <StudioLights />
 
         <HeartField count={count} progress={progress} burstRef={burstRef} pointer={pointer} />
