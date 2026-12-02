@@ -35,6 +35,8 @@ import { LoveGate } from '../../components/story/LoveGate'
 import { useStoryMusic, MusicPill } from '../../components/story/StoryMusic'
 import { MemoryGalaxy } from '../../components/story/MemoryGalaxy'
 import { StarNamesChapter } from '../../components/story/StarNamesChapter'
+import { RetroTeaser, RetroFab } from '../../components/retro/RetroTeaser'
+import { computeRetroStats } from '../../lib/retroStats'
 
 const HeartsExplosion3D = dynamic(() => import('../../components/story/HeartsExplosion3D'), { ssr: false, loading: () => null })
 
@@ -700,6 +702,20 @@ export default function CouplePage() {
   /* entrada "você me ama?" e trilha sonora */
   const [gateDone, setGateDone] = useState(false)
   const music = useStoryMusic(couple?.musicUrl)
+  /* voltando da retrospectiva: pula a entrada e rola até o convite */
+  useEffect(() => {
+    if (!ready) return
+    let voltou = false
+    try {
+      const k = `retro-voltar:${hash}`
+      voltou = sessionStorage.getItem(k) === '1'
+      if (voltou) sessionStorage.removeItem(k)
+    } catch {}
+    if (!voltou) return
+    setGateDone(true)
+    const t = setTimeout(() => document.getElementById('retrospectiva')?.scrollIntoView({ block: 'center' }), 400)
+    return () => clearTimeout(t)
+  }, [ready, hash])
 
   /* o "sim" vira uma explosão de corações 3D por cima de tudo */
   const [celebrate, setCelebrate] = useState(false)
@@ -770,8 +786,9 @@ export default function CouplePage() {
     </div>
   )
 
+  const retroStats = computeRetroStats(couple.anniversaryDate, events)
   const themeColor = couple.themeColor || '#C9184A'
-  const themeRgb   = hexToRgb(themeColor)
+  const themeRgb  = hexToRgb(themeColor)
 
   const ogTitle = coupleName ? `${coupleName} — SoftLovely` : 'SoftLovely'
   const ogDesc  = time?.totalDays
@@ -805,6 +822,7 @@ export default function CouplePage() {
       {!gateDone && <LoveGate onOpen={music.play} onAccept={acceptLove} onDone={() => setGateDone(true)} />}
       {celebrate && <HeartsExplosion3D themeColor={themeColor} />}
       {gateDone && <MusicPill music={music} />}
+      {gateDone && <RetroFab hash={hash} year={retroStats.year} />}
 
       {/* 1. Era uma vez — as duas metades da foto se encontram puxadas pelo fio */}
       <StoryOpening partners={shownPartners} coupleName={coupleName} dateStr={dateStr}
@@ -846,11 +864,14 @@ export default function CouplePage() {
       {/* 11b. Escritos nas estrelas — os nomes de vocês em 3D, prontos para os Stories */}
       <StarNamesChapter names={names} />
 
+      {/* 11b'. Retrospectiva — convite para os stories do ano */}
+      <RetroTeaser hash={hash} stats={retroStats} coupleName={coupleName} />
+
       {/* 11c. Buquê em ASCII — nasce caractere a caractere */}
       <AsciiBouquet names={names} coupleName={coupleName} themeColor={themeColor} />
 
       {/* 12. O fio dá um laço: a história continua */}
-      <StoryFinale totalDays={time?.totalDays} />
+      <StoryFinale totalDays={time?.totalDays} names={names} />
 
       {/* 13. Compartilhar */}
       <SectionShare
