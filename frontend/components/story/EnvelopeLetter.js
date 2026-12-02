@@ -9,7 +9,8 @@ import { StickyChapter, Eyebrow, HeartGlyph } from './StoryKit'
 ══════════════════════════════════════════════════ */
 
 function LetterWord({ word, range, read }) {
-  const opacity = useTransform(read, range, [0.16, 1])
+  /* "máquina de escrever": a palavra surge de uma vez, num salto curto */
+  const opacity = useTransform(read, [range[0], range[0] + (range[1] - range[0]) * 0.3], [0, 1])
   return <><motion.span style={{ opacity }}>{word}</motion.span>{' '}</>
 }
 
@@ -26,6 +27,12 @@ function EnvelopeScene({ p, words, signature }) {
   const cardOp   = useTransform(p, [0.44, 0.52], [0, 1])
   const cardScale = useTransform(p, [0.44, 0.56], [0.55, 1])
   const cardY    = useTransform(p, [0.44, 0.56], [-70, 0])
+  /* o papel desdobra: gira em torno da dobra de cima, com sombra que some */
+  const cardRot  = useTransform(p, [0.44, 0.6], [-86, 0])
+  const shade    = useTransform(p, [0.44, 0.6], [0.55, 0])
+  const crease   = useTransform(p, [0.5, 0.62], [0, 0.5])
+  const envTilt  = useTransform(p, [0, 0.28], [22, 0])
+  const envSwing = useTransform(p, [0, 0.28], [-5, 0])
   const read     = useTransform(p, [0.56, 0.93], [0, 1])
   const signOp   = useTransform(p, [0.92, 0.98], [0, 1])
 
@@ -55,7 +62,7 @@ function EnvelopeScene({ p, words, signature }) {
       </motion.div>
 
       {/* envelope */}
-      <motion.div className="relative w-[290px] h-[190px]" style={{ scale: envScale, y: envY, opacity: envOp }}>
+      <motion.div className="relative w-[290px] h-[190px]" style={{ scale: envScale, y: envY, opacity: envOp, rotateX: envTilt, rotateZ: envSwing, transformPerspective: 1100 }}>
         <div className="absolute inset-0 rounded-md shadow-2xl" style={{ background: '#D9728F', zIndex: 1 }} />
         <motion.div className="absolute left-3 right-3 top-3 h-[88%] rounded-sm p-4 flex flex-col gap-2"
           style={{ background: '#FFF8F0', zIndex: 3, y: miniY }}>
@@ -73,9 +80,14 @@ function EnvelopeScene({ p, words, signature }) {
 
       {/* carta aberta para leitura */}
       <motion.div className="absolute w-[min(88vw,440px)] rounded-lg shadow-2xl px-6 pt-7 pb-6"
-        style={{ opacity: cardOp, scale: cardScale, y: cardY, background: 'repeating-linear-gradient(#FFF8F0 0 27px, #f3dede 27px 28px)', color: '#3a1a1a' }}>
+        style={{ opacity: cardOp, scale: cardScale, y: cardY, rotateX: cardRot, transformPerspective: 1300, transformOrigin: '50% 0%', background: 'repeating-linear-gradient(#FFF8F0 0 27px, #f3dede 27px 28px)', color: '#3a1a1a' }}>
         <HeartGlyph className="absolute top-3 right-4 w-5 h-5" fill="var(--tc, #C9184A)" />
-        <div ref={boxRef} className="max-h-[58svh] overflow-hidden">
+        {/* vincos das dobras + sombra do papel desdobrando */}
+        <motion.span aria-hidden="true" className="absolute inset-x-0 top-1/3 h-px pointer-events-none" style={{ opacity: crease, background: 'linear-gradient(90deg, transparent, rgba(90,40,40,0.35), transparent)', boxShadow: '0 1px 0 rgba(255,255,255,0.7)' }} />
+        <motion.span aria-hidden="true" className="absolute inset-x-0 top-2/3 h-px pointer-events-none" style={{ opacity: crease, background: 'linear-gradient(90deg, transparent, rgba(90,40,40,0.35), transparent)', boxShadow: '0 1px 0 rgba(255,255,255,0.7)' }} />
+        <motion.span aria-hidden="true" className="absolute inset-0 rounded-lg pointer-events-none" style={{ opacity: shade, background: 'linear-gradient(180deg, rgba(60,20,30,0.7), rgba(60,20,30,0.1))' }} />
+        <p className="sr-only">{words.join(' ')}</p>
+        <div ref={boxRef} className="max-h-[58svh] overflow-hidden" aria-hidden="true">
           <motion.p ref={textRef} className={`font-script leading-[28px] ${longLetter ? 'text-lg' : 'text-xl md:text-2xl'}`} style={{ y: textY }}>
             {words.map((w, i) => (
               <LetterWord key={i} word={w} read={read} range={[i * step, Math.min(1, i * step + step * 2)]} />

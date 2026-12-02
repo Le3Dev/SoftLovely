@@ -735,3 +735,7 @@ html.lenis, html.lenis body { height: auto; }
   .respect-rm .story-rail-heart { animation: none; }
   .respect-rm .animate-twinkle,.respect-rm .clothes-swing, .respect-rm .shooting-star { animation: none; }
 }
+
+/* ── fx2: capítulos da segunda metade ── */
+@keyframes fx2-spin { to { transform: rotate(360deg); } }
+.fx2-spin { animation: fx2-spin 16s linear infinite; }

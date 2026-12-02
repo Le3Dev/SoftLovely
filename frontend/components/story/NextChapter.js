@@ -3,6 +3,7 @@ import { motion, useTransform, useSpring } from 'framer-motion'
 import { useScrollProgress } from '../../lib/scrollMotion'
 import { DAY_MS } from '../../lib/loveTime'
 import { HeartGlyph, HeartBurst } from './StoryKit'
+import { OrbitsCanvas } from './fx2-canvas'
 
 /* ══════════════════════════════════════════════════
    CAPÍTULO — "Próximo capítulo"
@@ -23,7 +24,7 @@ function anniversaryInfo(start) {
   const isToday = daysUntil === 0
   const yearsCompleting = next.getFullYear() - start.getFullYear()
   const fraction = isToday ? 1 : Math.min(1, Math.max(0.01, (cycle - daysUntil) / cycle))
-  return { next, daysUntil, isToday, yearsCompleting, fraction }
+  return { next, daysUntil, isToday, yearsCompleting, fraction, cycle }
 }
 
 export function NextChapter({ start }) {
@@ -39,6 +40,10 @@ export function NextChapter({ start }) {
   const sunY   = useTransform(angle, a => Math.sin(a) * R)
   const pctTxt = useTransform(drawn, v => `${Math.round(v * 100)}%`)
   const textOp = useTransform(p, [0.5, 0.9], [0, 1])
+  /* contagem regressiva: o relógio gira do ciclo cheio até os dias que faltam */
+  const cycle = info?.cycle ?? 0
+  const daysTxt = useTransform(drawn, v => Math.max(info?.daysUntil ?? 0, Math.round(cycle * (1 - v))))
+  const tickRot = useTransform(drawn, v => v * 360)
 
   if (!info) return null
   const { next, daysUntil, isToday, yearsCompleting } = info
@@ -53,7 +58,17 @@ export function NextChapter({ start }) {
         </p>
 
         <div className="relative w-64 h-64 md:w-72 md:h-72">
-          <svg viewBox="-130 -130 260 260" className="w-full h-full overflow-visible" aria-hidden="true">
+          <OrbitsCanvas className="-inset-20" ringRatio={0.27} style={{ width: 'calc(100% + 10rem)', height: 'calc(100% + 10rem)' }} />
+          <svg viewBox="-130 -130 260 260" className="relative w-full h-full overflow-visible" aria-hidden="true">
+            {/* régua de dias: 60 marcas, a ponteira acompanha o sol */}
+            {Array.from({ length: 60 }, (_, i) => (
+              <line key={i} x1="0" y1={-(R + 14)} x2="0" y2={-(R + (i % 5 === 0 ? 24 : 19))} transform={`rotate(${i * 6})`}
+                stroke="rgba(255,255,255,0.45)" strokeWidth={i % 5 === 0 ? 1.6 : 0.9} />
+            ))}
+            <motion.g style={{ rotate: tickRot }}>
+              <circle r={R + 30} fill="none" />
+              <line x1="0" y1={-(R + 12)} x2="0" y2={-(R + 30)} stroke="#FFE27A" strokeWidth="2.4" strokeLinecap="round" />
+            </motion.g>
             <circle r={R} fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.3)" strokeWidth="10" />
             <motion.circle r={R} fill="none" stroke="white" strokeWidth="10" strokeLinecap="round"
               transform="rotate(-90)" style={{ pathLength: drawn }} />
@@ -70,7 +85,8 @@ export function NextChapter({ start }) {
               </>
             ) : (
               <>
-                <p className="font-black text-white text-6xl leading-none tabular-nums" style={{ textShadow: '0 4px 20px rgba(120,20,40,0.35)' }}>{daysUntil}</p>
+                <motion.p className="font-black text-white text-6xl leading-none tabular-nums" style={{ textShadow: '0 4px 20px rgba(120,20,40,0.35)' }}
+                  aria-label={`${daysUntil} ${daysUntil === 1 ? 'dia' : 'dias'}`}>{daysTxt}</motion.p>
                 <p className="mt-2 text-white/90 text-sm font-bold">{daysUntil === 1 ? 'dia' : 'dias'} para {years}</p>
               </>
             )}

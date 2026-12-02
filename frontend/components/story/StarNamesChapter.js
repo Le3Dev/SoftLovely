@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { useInView } from 'framer-motion'
+import { Share2 } from 'lucide-react'
 import { Eyebrow } from './StoryKit'
 import { buildStoryImage, shareStoryImage } from '../../lib/starStory'
 
@@ -53,12 +54,13 @@ export function StarNamesChapter({ names }) {
         <p className="absolute bottom-1 inset-x-0 text-white/35 text-xs pointer-events-none">toque nas estrelas ✨</p>
       </div>
 
-      <button type="button" onClick={save} disabled={saving}
-        className="mt-4 w-full max-w-sm py-4 rounded-xl font-black text-white text-sm disabled:opacity-60"
-        style={{ background: 'linear-gradient(135deg,var(--tc,#C9184A),rgba(var(--tc-rgb,201,24,74),0.7))', boxShadow: '0 8px 24px rgba(var(--tc-rgb,201,24,74),0.4)' }}>
-        {saving ? 'gerando imagem...' : '📲 Salvar nossos nomes nas estrelas'}
+      <button type="button" onClick={save} disabled={saving} aria-busy={saving}
+        className="mt-4 w-full max-w-sm min-h-[52px] py-4 rounded-sm font-black text-white text-sm inline-flex items-center justify-center gap-2 transition-transform duration-200 active:scale-[0.98] hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:opacity-60 disabled:cursor-wait"
+        style={{ background: 'linear-gradient(135deg,var(--tc,#C9184A),rgba(var(--tc-rgb,201,24,74),0.7))', boxShadow: '0 8px 24px rgba(var(--tc-rgb,201,24,74),0.4)', border: '1px solid rgba(255,255,255,0.25)' }}>
+        {saving ? <span className="w-4 h-4 rounded-full border-2 border-white/40 border-t-white fx2-spin" aria-hidden="true" /> : <Share2 size={16} aria-hidden="true" />}
+        {saving ? 'gerando imagem...' : 'Salvar nossos nomes nas estrelas'}
       </button>
-      <p className="mt-2 text-white/40 text-xs">pronta para postar nos Stories</p>
+      <p className="mt-2 font-mono text-white/50 text-[11px] uppercase tracking-wider">formato Stories · 9:16</p>
     </section>
   )
 }

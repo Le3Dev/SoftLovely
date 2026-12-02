@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { motion, useTransform, useVelocity, useSpring } from 'framer-motion'
+import { motion, useTransform, useVelocity, useSpring, useMotionValue } from 'framer-motion'
 import { useScrollProgress, useViewportWidth } from '../../lib/scrollMotion'
 import { Eyebrow, HeartGlyph } from './StoryKit'
 
@@ -14,10 +14,20 @@ const FUTURE = ['nossa próxima memória', 'a próxima viagem', 'o próximo abra
 const TILT = [-3, 2.5, -2, 3.5, -1.5, 2]
 const SWAY = [1, -0.8, 1.2, -1, 0.9, -1.1]
 
-function Card({ item, index, width, sway }) {
-  const rotate = useTransform(sway, v => TILT[index % TILT.length] + v * SWAY[index % SWAY.length])
+function Card({ item, index, width, sway, p }) {
+  /* física: arrastar/tocar dá um empurrão e a mola devolve balançando como pêndulo */
+  const kick = useMotionValue(0)
+  const swing = useSpring(kick, { stiffness: 85, damping: 4.2, mass: 1 })
+  const rotate = useTransform([sway, swing], ([v, k]) => TILT[index % TILT.length] + v * SWAY[index % SWAY.length] + k)
+  const dir = index % 2 ? 1 : -1
+  const imgX = useTransform(p, [0, 1], [16 * dir, -16 * dir]) /* paralaxe da foto dentro da moldura */
+  const nudge = (k, ms = 90) => { kick.set(k); setTimeout(() => kick.set(0), ms) }
   return (
-    <motion.div className="relative shrink-0 pt-5" style={{ width, rotate, transformOrigin: '50% 0%' }}
+    <motion.div className="relative shrink-0 pt-5" style={{ width, rotate, transformOrigin: '50% 0%', touchAction: 'pan-y', cursor: 'grab' }}
+      onPan={(e, info) => kick.set(Math.max(-26, Math.min(26, info.offset.x / 5)))}
+      onPanEnd={() => kick.set(0)}
+      onTap={() => nudge((index % 2 ? 1 : -1) * 16)}
+      onPointerEnter={e => { if (e.pointerType === 'mouse') nudge(dir * 7, 110) }}
       initial={{ y: -60, opacity: 0 }} whileInView={{ y: 0, opacity: 1 }} viewport={{ once: true, amount: 0.3 }}
       transition={{ type: 'spring', stiffness: 160, damping: 11, delay: (index % 3) * 0.08 }}>
       {/* pregador */}
@@ -28,7 +38,7 @@ function Card({ item, index, width, sway }) {
         {item.type === 'photo' && (
           <div className="relative bg-white p-2.5 pb-10 shadow-2xl rounded-[3px]">
             <div className="aspect-square overflow-hidden bg-[#e8d5d5]">
-              <img src={item.url} alt={item.caption} className="w-full h-full object-cover" draggable={false}
+              <motion.img src={item.url} alt={item.caption} className="w-full h-full object-cover scale-[1.3]" draggable={false} style={{ x: imgX }}
                 onError={e => { e.currentTarget.style.display = 'none' }} />
             </div>
             <p className="absolute bottom-3 inset-x-0 text-center font-script text-lg text-[#5a3a3a]">{item.caption}</p>
@@ -114,7 +124,7 @@ export function PhotoClothesline({ photos, dateStr }) {
           </svg>
           <div className="relative flex items-start" style={{ gap }}>
             {items.map((item, i) => (
-              <Card key={i} item={item} index={i} width={cardW} sway={sway} />
+              <Card key={i} item={item} index={i} width={cardW} sway={sway} p={p} />
             ))}
           </div>
         </motion.div>
